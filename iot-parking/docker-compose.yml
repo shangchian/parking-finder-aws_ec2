@@ -1,0 +1,114 @@
+services:
+  # CoAP → MQTT Gateway
+  gateway:
+    platform: linux/arm64/v8
+    build:
+      context: .
+      dockerfile: build/Dockerfile
+    container_name: iot-gateway
+    env_file: gateway.env
+    restart: always
+    command: ["/app/gateway"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    volumes:
+      - /opt/iot/secrets:/secrets:ro
+    ports:
+      - "5684:5684/udp"  # CoAP UDP port for NB-IoT data
+
+  # CTWing HTTP Webhook → MQTT
+  webhook:
+    platform: linux/arm64/v8
+    build:
+      context: .
+      dockerfile: build/Dockerfile
+    container_name: iot-webhook
+    env_file: webhook.env
+    restart: always
+    command: ["/app/webhook"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    volumes:
+      - /opt/iot/secrets:/secrets:ro
+    ports:
+      - "9090:9090"        # HTTP Webhook 對外
+
+  worker:
+    platform: linux/arm64/v8
+    build:
+      context: .
+      dockerfile: build/Dockerfile
+    container_name: iot-worker
+    env_file: worker.env
+    command: ["/app/worker"]
+    restart: always
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    volumes:
+      - /opt/iot/secrets:/secrets:ro
+
+  api:
+    build:
+      context: .
+      dockerfile: build/api.Dockerfile
+    container_name: iot-api
+    env_file: .env
+    restart: always
+    depends_on:
+      - redis
+      - postgres
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8080/api/spots"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  redis:
+    image: redis:7-alpine
+    platform: linux/arm64/v8
+    container_name: iot-redis
+    command: [
+      "redis-server",
+      "--appendonly", "yes",
+      "--appendfsync", "everysec",
+      "--requirepass", "1qaz2wsx#EDC"
+    ]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+    restart: always
+
+  postgres:
+    image: imresamu/postgis-arm64:16-3.5
+    platform: linux/arm64/v8
+    container_name: iot-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: parking
+    ports: ["5432:5432"]
+    restart: always
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d parking"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./sql/init:/docker-entrypoint-initdb.d:ro
+volumes:
+  redisdata:
+  pgdata:
