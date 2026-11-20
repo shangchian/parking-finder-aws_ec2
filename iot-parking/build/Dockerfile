@@ -1,5 +1,5 @@
 # -------- Build Stage --------
-FROM golang:1.22 AS builder
+FROM golang:1.26.9 AS builder
 WORKDIR /app
 
 # 下載模組
@@ -14,6 +14,9 @@ RUN CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -o /out/worker ./cmd/worker
 RUN CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -o /out/gateway ./cmd/gateway
 RUN CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -o /out/webhook ./cmd/webhook
 RUN CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -o /out/send-sd123 ./cmd/tools/send-sd123
+
+FROM builder AS verify
+RUN test -z "$(gofmt -l cmd/healthcheck internal/sd123/sd123_decoder_test.go)" && go vet ./... && go test ./...
 
 # -------- Runtime Stage --------
 FROM gcr.io/distroless/base-debian12

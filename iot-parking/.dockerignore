@@ -1,0 +1,18 @@
+# Allowlist: neither real environment files nor certificates enter the builder.
+**
+!go.mod
+!go.sum
+!cmd/
+!cmd/**
+!internal/
+!internal/**
+!pkg/
+!pkg/**
+!sql/
+!sql/**
+**/*.env
+**/.env*
+**/*.pem
+**/*.key
+**/*.crt
+**/.DS_Store
