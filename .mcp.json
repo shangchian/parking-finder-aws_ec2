@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "firebase": {
+      "command": "bash",
+      "args": [
+        "-uc",
+        "exec bash \"$CLAUDE_PROJECT_DIR/../tools/firebase-mcp.sh\""
+      ],
+      "env": {
+        "PARKING_FIREBASE_PROJECT_ID": "parkingfinder-5e33e",
+        "PARKING_FIREBASE_ACCOUNT": "shangchiann@gmail.com"
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+# ParkingFinder project MCP; rules: docs/ai/content/agent-gates.md
+# Identity/project confirmation: docs/ai/content/mcp-usage.md
+# Installed Codex CLI passes cwd literally; regenerate this local path if relocating.
+[mcp_servers.firebase]
+command = "bash"
+args = ["tools/firebase-mcp.sh"]
+cwd = "/Users/ecoco/Documents/private/parking-finder"
+env = { PARKING_FIREBASE_PROJECT_ID = "parkingfinder-5e33e", PARKING_FIREBASE_ACCOUNT = "shangchiann@gmail.com" }
