@@ -1,0 +1,26 @@
+[Unit]
+Description=ParkingFinder Tainan TDX map sync
+Wants=network-online.target docker.service
+After=network-online.target docker.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/python3 -I /usr/local/lib/parkingfinder-tdx/sync.py
+Restart=always
+RestartSec=15s
+TimeoutStopSec=160s
+KillMode=mixed
+RuntimeDirectory=parkingfinder-tdx
+RuntimeDirectoryMode=0700
+StateDirectory=parkingfinder-shared
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/var/cache/parkingfinder-tdx
+
+[Install]
+WantedBy=multi-user.target

@@ -3,3 +3,4 @@ iot-parking/dev/.runtime/
 iot-parking/dev/__pycache__/
 iot-parking/deploy/.runtime/
 iot-parking/deploy/__pycache__/
+iot-parking/deploy/tdx-tainan/__pycache__/

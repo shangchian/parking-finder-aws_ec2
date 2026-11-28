@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+
+# Certbot runs directory hooks for every lineage managed on this host.
+[ "${RENEWED_LINEAGE:-}" = /etc/letsencrypt/live/parkingfinder-ip ] || exit 0
+/usr/sbin/nginx -t
+systemctl reload nginx

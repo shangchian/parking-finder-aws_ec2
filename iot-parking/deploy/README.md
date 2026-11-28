@@ -6,6 +6,8 @@
 
 在 Agent 對話中輸入 [`/deploy`](../../../docs/ai/commands/deploy.md)，即可依專案流程檢查、建置、部署目前後端修改並驗收。也可以輸入 `/deploy 只建置，不部署` 或 `/deploy 只預覽部署目標`。這是與 `/sop-dev` 相同的 Markdown 指令入口，不是在終端機執行；完整操作流程沿用 [parkingfinder-deploy skill](../../../docs/ai/skills/parkingfinder-deploy/SKILL.md)，實際操作範圍依當次指示與專案規範。
 
+正式臺南地圖同步使用同一個固定 release 的獨立 systemd 附件。帳號、憑證、啟用及停止步驟見[臺南同步服務](tdx-tainan/README.md)。
+
 ## Docker 啟停備忘
 
 Docker Desktop 是 Mac 上的 Docker 引擎；畫面中的 `parkingfinder-local` 是本機測試容器群組。EC2 上的 `parkingfinder-prod` 是另一套容器，由 EC2 的 Docker 執行。
@@ -29,7 +31,7 @@ Docker Desktop 是 Mac 上的 Docker 引擎；畫面中的 `parkingfinder-local`
 先進入工作目錄：
 
 ```bash
-cd /Users/ecoco/Documents/private/parking-finder/AWS-EC2/iot-parking
+cd /Users/liushangchian/Documents/FullStack/parking-finder/AWS-EC2/iot-parking
 ```
 
 以下是命令清單，依需求逐步執行；`rollback` 是回復用途，不是每次部署的固定最後一步。
@@ -67,7 +69,7 @@ python3 deploy/deploy.py rollback --release RELEASE_ID
 
 手動 `rollback` 只回復服務版本，不會自動停止 EC2；重複對同一版本執行仍可能重新啟動已回復的服務，應先查 `status`。部署失敗的自動停機則只適用於本次啟動的主機，且必須持續取得部署鎖、確認無運行服務與目前版本；無法證明時保留 running 並明確回報。
 
-入口不執行 `down -v`、prune、SQL初始化或遷移，不刪除舊映像／資料卷。既有資料庫 host ports 不再發布；應用入口保留 TCP 8080、TCP 9090、UDP 5684。沒有新增 UDP 5683 的外網發布或修改安全群組。
+入口不執行 `down -v`、prune、SQL 初始化或遷移，並保留舊映像與資料卷。既有資料庫 host ports 不再發布。新 release 的 API 綁定 `127.0.0.1:8080`，供健康檢查與[正式 IP HTTPS／WSS 代理](ip-tls/README.md)使用。既有 release 的 port binding 會保留至容器重建。TCP 9090、UDP 5684、UDP 5683 與安全群組沿用原設定。
 
 ## 驗收邊界
 

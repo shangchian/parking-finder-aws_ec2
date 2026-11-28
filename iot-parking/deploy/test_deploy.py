@@ -57,7 +57,7 @@ class DeploymentSafety(unittest.TestCase):
         self.assertNotIn('ports', result['services']['postgres'])
         self.assertNotIn('ports', result['services']['redis'])
         self.assertEqual(result['services']['gateway']['ports'], ['5684:5684/udp'])
-        self.assertEqual(result['services']['api']['ports'], ['8080:8080'])
+        self.assertEqual(result['services']['api']['ports'], ['127.0.0.1:8080:8080'])
         self.assertEqual(result['services']['webhook']['ports'], ['9090:9090'])
         self.assertEqual(result['services']['api']['environment']['REDIS_PASS'], 'synthetic$redis')
         self.assertEqual(result['services']['redis']['environment']['REDISCLI_AUTH'], 'synthetic$redis')

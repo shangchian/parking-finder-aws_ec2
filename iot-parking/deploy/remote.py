@@ -361,7 +361,7 @@ def runtime_config(config, manifest, settings):
                 s['volumes'] = [{'type': 'bind', 'source': '/opt/iot/secrets', 'target': '/secrets',
                                  'read_only': True, 'bind': {'create_host_path': False}}]
             if name == 'api':
-                s['ports'] = ['8080:8080']
+                s['ports'] = ['127.0.0.1:8080:8080']
                 s['healthcheck'] = {'test': ['CMD', '/app/healthcheck'], 'interval': '5s', 'timeout': '4s', 'retries': 12, 'start_period': '10s'}
             elif name == 'webhook':
                 s['ports'] = ['9090:9090']

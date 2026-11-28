@@ -7,9 +7,9 @@
   "legacy_root": "/opt/iot/iot-parking",
   "remote_root": "/opt/iot/parkingfinder-deploy",
   "compose_project": "parkingfinder-prod",
-  "aws_cli": "/Users/ecoco/.local/bin/aws",
+  "aws_cli": "/Users/liushangchian/.local/bin/aws",
   "docker_context": "desktop-linux",
-  "docker_socket": "unix:///Users/ecoco/.docker/run/docker.sock",
+  "docker_socket": "unix:///Users/liushangchian/.docker/run/docker.sock",
   "postgres_image": "sha256:c47285045a2a82d706d083de13065be97aaca0978782c4e37c05226228ba0509",
   "redis_image": "sha256:50ffaab4a072b3790ac200c04f8b825bc805c5c17e245f4c27c9867188737739"
 }
