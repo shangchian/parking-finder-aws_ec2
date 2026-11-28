@@ -91,7 +91,9 @@ services:
     build:
       context: .
       dockerfile: build/api.Dockerfile
-    environment: *local-env
+    environment:
+      <<: *local-env
+      TDX_INTERNAL_REROUTE: "1"
     depends_on:
       postgres:
         condition: service_healthy
