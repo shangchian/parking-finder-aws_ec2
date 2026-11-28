@@ -9,6 +9,8 @@ EC2 版本建置、部署預覽、執行、狀態與回復入口見 [部署說�
 服務流程：CoAP／Raw UDP Gateway 或 HTTP Webhook → MQTT → Worker → PostgreSQL／Redis → REST／WebSocket。
 本機 MQTT 使用測試 TLS 憑證，並非 AWS IoT Core。API 在本機 `http://127.0.0.1:18080/api/spots`。
 
+[導航中目標車位被占用通知](iot-parking/docs/backend_design.md) 是待實作的功能規格，涵蓋導航狀態、定位判讀、改道建議與 FCM 推播。
+
 AWS CLI 安裝在目前電腦的 `~/.local/aws-cli`，具名 profile 為 `parkingfinder`，區域 `ap-northeast-1`。
 需由使用者完成登入：
 

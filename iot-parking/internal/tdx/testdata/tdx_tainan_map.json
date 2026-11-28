@@ -1,0 +1,33 @@
+{
+  "spots": [
+    {
+      "id": "tdx:TNN:spot:4:11111111-373",
+      "level": "spot",
+      "segmentId": "1111",
+      "lat": 22.992,
+      "lng": 120.205,
+      "name": "測試路",
+      "reason": "vacant",
+      "eligible": true,
+      "observedAt": "2026-11-23T04:00:00Z",
+      "validUntil": "2026-11-23T04:03:00Z",
+      "available": null
+    }
+  ],
+  "segments": [
+    {
+      "id": "tdx:TNN:segment:4:1111",
+      "level": "segment",
+      "segmentId": "1111",
+      "lat": 22.992,
+      "lng": 120.205,
+      "name": "測試路",
+      "reason": "segment",
+      "eligible": false,
+      "observedAt": "2026-11-23T04:00:00Z",
+      "validUntil": "2026-11-23T04:03:00Z",
+      "available": 3
+    }
+  ],
+  "truncated": false
+}
