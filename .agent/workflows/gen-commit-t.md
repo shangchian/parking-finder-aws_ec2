@@ -1,1 +1,0 @@
-../../../docs/ai/commands/gen-commit-t.md

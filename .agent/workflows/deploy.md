@@ -1,1 +1,0 @@
-../../../docs/ai/commands/deploy.md

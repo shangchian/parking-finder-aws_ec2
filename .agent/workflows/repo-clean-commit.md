@@ -1,1 +1,0 @@
-../../../docs/ai/commands/repo-clean-commit.md
