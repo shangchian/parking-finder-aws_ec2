@@ -22,3 +22,5 @@ aws login --profile parkingfinder --region ap-northeast-1
 入口只支援這兩個唯讀動作，拒絕 AWS 環境覆寫。Chrome Console、AWS CLI、SSH／SSM 是不同連線；登入 CLI 不代表已登入 EC2。
 
 EC2 的 Docker 版本、遠端程式、資料卷與備份須透過另行驗證的 SSH／SSM 盤點。正式啟動／部署前確認資源、版本、健康檢查及回復方式，不沿用筆記中的舊 public IP。
+
+調整地圖刷新、TDX 採集、行程／推播、資料留存或主機規格時，依[營運成本估算維護說明](docs/operating-cost/README.md)核對月費、年費及管理者總表。

@@ -1,0 +1,158 @@
+{
+  "地圖查詢與圖磚": {
+    "affects": "前景刷新、重試與重連時的查詢量、回應大小、有效期限、底圖方案與外傳",
+    "parameters": [
+      "behavior.map_poll_seconds",
+      "behavior.spot_validity_minutes",
+      "usage.map_reads_per_mau",
+      "usage.map_response_bytes",
+      "aws.free_egress_gib"
+    ],
+    "paths": [
+      "App/lib/view/map_screen.dart",
+      "App/lib/provider/tdx_map_provider.dart",
+      "App/lib/services/spot_repository.dart",
+      "App/lib/provider/map_view_model_provider.dart",
+      "AWS-EC2/iot-parking/internal/tdx/http.go",
+      "AWS-EC2/iot-parking/internal/tdx/spot.go",
+      "AWS-EC2/iot-parking/cmd/api/main.go"
+    ],
+    "bindings": [
+      {
+        "parameter": "behavior.map_poll_seconds",
+        "path": "App/lib/provider/tdx_map_provider.dart",
+        "reader": "map_poll"
+      },
+      {
+        "parameter": "behavior.spot_validity_minutes",
+        "path": "AWS-EC2/iot-parking/cmd/api/main.go",
+        "reader": "import_window"
+      }
+    ],
+    "sha256": "ec1f079d8e0c6b9de41c4e10f4ec90d6e2e21802f5a7041001c63bbb97f59bff"
+  },
+  "TDX 採集": {
+    "affects": "來源數、採集頻率、分頁、429 重試、傳輸量及建議訂閱",
+    "parameters": [
+      "tdx.poll_minutes",
+      "tdx.requests_per_feed_poll",
+      "tdx.mb_per_feed_poll",
+      "tdx.reserve_fraction",
+      "tdx.plans",
+      "coverage",
+      "scopes",
+      "behavior.spot_validity_minutes"
+    ],
+    "paths": [
+      "AWS-EC2/iot-parking/internal/tdx/collect.go",
+      "AWS-EC2/iot-parking/cmd/tools/tdx-tainan/main.go",
+      "AWS-EC2/iot-parking/cmd/tools/tdx-tainan/import.go",
+      "AWS-EC2/iot-parking/cmd/tools/tdx-tainan/schedule.go",
+      "AWS-EC2/iot-parking/cmd/tools/tdx-tainan/quota.go",
+      "AWS-EC2/iot-parking/deploy/tdx-tainan/*.service",
+      "AWS-EC2/iot-parking/deploy/tdx-tainan/sync.py",
+      "AWS-EC2/iot-parking/dev/tdx-mirror.py"
+    ],
+    "bindings": [
+      {
+        "parameter": "tdx.poll_minutes",
+        "path": "AWS-EC2/iot-parking/cmd/tools/tdx-tainan/main.go",
+        "reader": "layer_schedule"
+      },
+      {
+        "parameter": "behavior.spot_validity_minutes",
+        "path": "AWS-EC2/iot-parking/cmd/tools/tdx-tainan/import.go",
+        "reader": "import_window"
+      }
+    ],
+    "sha256": "e3b1a6fd26d6949ea133934eaa37cdfe312114b42bb6adf31642f10949f12303"
+  },
+  "導航與推播": {
+    "affects": "追蹤與轉向、通知點開與重查、背景送達、重送及傳輸量",
+    "parameters": [
+      "behavior.alternative_radius_m",
+      "usage.trips_per_mau",
+      "usage.occupied_fraction",
+      "usage.accept_fraction_of_occupied",
+      "usage.second_notice_fraction_of_occupied",
+      "usage.open_fraction_of_notices",
+      "usage.push_retry_fraction",
+      "usage.registration_calls_per_mau",
+      "usage.controls_per_trip",
+      "usage.controls_per_open",
+      "usage.controls_per_accept",
+      "usage.extra_map_reads_per_open",
+      "usage.control_response_bytes",
+      "usage.push_wire_bytes",
+      "platform.push_twd_per_send",
+      "scopes"
+    ],
+    "paths": [
+      "App/lib/provider/tdx_directions_provider.dart",
+      "App/lib/provider/tdx_watch_provider.dart",
+      "App/lib/services/tdx_watch_repository.dart",
+      "App/lib/services/journey_notifications.dart",
+      "App/lib/services/journey_sensing.dart",
+      "App/lib/services/parking_arrival.dart",
+      "App/lib/services/reroute_push.dart",
+      "App/android/app/src/main/kotlin/com/realtime/spot/finder/MainActivity.kt",
+      "App/ios/Runner/AppDelegate.swift",
+      "AWS-EC2/iot-parking/internal/tdx/external_watch.go",
+      "AWS-EC2/iot-parking/internal/tdx/watch.go",
+      "AWS-EC2/iot-parking/internal/tdx/watch_update.sql",
+      "AWS-EC2/iot-parking/internal/tdx/push.go",
+      "AWS-EC2/iot-parking/dev/push-sender.py"
+    ],
+    "bindings": [
+      {
+        "parameter": "behavior.alternative_radius_m",
+        "path": "AWS-EC2/iot-parking/internal/tdx/watch.go",
+        "reader": "candidate_radius"
+      },
+      {
+        "parameter": "behavior.alternative_radius_m",
+        "path": "AWS-EC2/iot-parking/internal/tdx/watch_update.sql",
+        "reader": "candidate_radius"
+      }
+    ],
+    "sha256": "2b156f3c16f1732cf0740d19ea7f970472ea8283102bad1e7fb39f90a6fae69a"
+  },
+  "資料保存": {
+    "affects": "行程、設備、通知佇列、日誌與快照的保留、磁碟與備份增量，區分手機與伺服器用量",
+    "parameters": [
+      "behavior.expired_watch_grace_days",
+      "usage.trip_days",
+      "usage.log_days",
+      "usage.snapshot_days",
+      "usage.watch_bytes",
+      "usage.device_bytes",
+      "usage.event_bytes",
+      "usage.log_bytes_per_request",
+      "usage.registered_devices_per_mau",
+      "aws.hosts",
+      "aws.disk_growth_gib",
+      "aws.gp3_usd_gib_month",
+      "aws.snapshot_usd_gib_month"
+    ],
+    "paths": [
+      "AWS-EC2/iot-parking/internal/tdx/store.go",
+      "AWS-EC2/iot-parking/internal/tdx/*.sql",
+      "AWS-EC2/iot-parking/internal/tdx/shared_store.go",
+      "AWS-EC2/iot-parking/internal/tdx/shared_archive.go",
+      "AWS-EC2/iot-parking/deploy/tdx-tainan/shared_archive.py",
+      "AWS-EC2/iot-parking/internal/store/postgres/postgres.go",
+      "AWS-EC2/iot-parking/internal/store/redis/redis.go",
+      "AWS-EC2/iot-parking/sql/init/*.sql",
+      "AWS-EC2/iot-parking/docker-compose.yml",
+      "App/lib/services/app_logging_service.dart"
+    ],
+    "bindings": [
+      {
+        "parameter": "behavior.expired_watch_grace_days",
+        "path": "AWS-EC2/iot-parking/internal/tdx/store.go",
+        "reader": "watch_cleanup"
+      }
+    ],
+    "sha256": "9f6276865ecda65938892996f251e074d95184d68590d099f425230c871a3b00"
+  }
+}

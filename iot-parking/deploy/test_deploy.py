@@ -28,6 +28,46 @@ def config():
 
 
 class DeploymentSafety(unittest.TestCase):
+    def test_fixed_release_matches_only_monitored_packaged_sources(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            rules = {'成本': {'paths': ['AWS-EC2/iot-parking/internal/tdx/*.sql', 'App/lib/map.dart']}}
+            (root / 'implementation.json').write_text(json.dumps(rules))
+            current = root / 'current.sql'
+            current.write_text('current')
+            name = 'internal/tdx/current.sql'
+            old = 'internal/tdx/old.sql'
+            other = 'cmd/unrelated/main.go'
+            base = {name: client_module.digest(current), other: 'older unrelated content'}
+            with patch.object(client_module, 'COST_MODEL', root), \
+                    patch.object(client_module, 'source_files', return_value=[(name, current), (other, current)]):
+                client_module.check_release_cost_sources({'source_files': base})
+                for entries in ({}, {name: 'different digest'}, {**base, old: 'removed file'}):
+                    with self.subTest(entries=entries), self.assertRaisesRegex(client_module.Failure, 'release_cost_source_mismatch'):
+                        client_module.check_release_cost_sources({'source_files': entries})
+
+    def test_unreviewed_cost_stops_release_before_build_or_cloud_access(self):
+        for action in ('build', 'deploy'):
+            with self.subTest(action=action), patch.object(client_module.sys, 'argv', ['deploy.py', action]), \
+                    patch.object(client_module.subprocess, 'run') as command, \
+                    patch.object(client_module, 'settings') as settings:
+                command.return_value.returncode = 1
+                with self.assertRaisesRegex(client_module.Failure, 'operating_cost_release_check_failed'):
+                    client_module.main()
+                budget = client_module.SOURCE.parent / 'docs' / 'operating-cost' / 'budget.py'
+                command.assert_called_once_with([client_module.sys.executable, str(budget), 'release-check'],
+                                                stdout=client_module.sys.stderr)
+                settings.assert_not_called()
+
+    def test_plan_status_and_rollback_can_enter_without_budget_report(self):
+        for action in ('plan', 'status', 'rollback'):
+            with self.subTest(action=action), patch.object(client_module.sys, 'argv', ['deploy.py', action]), \
+                    patch.object(client_module.subprocess, 'run') as command, \
+                    patch.object(client_module, 'settings', side_effect=ValueError('entered original flow')):
+                with self.assertRaisesRegex(ValueError, 'entered original flow'):
+                    client_module.main()
+                command.assert_not_called()
+
     def test_inspection_accepts_missing_health_and_excludes_health_logs(self):
         for health in [None, {'Status': 'healthy', 'Log': [{'Output': 'private application output'}]}]:
             row = {'id': 'owned-id', 'name': '/worker', 'image_id': 'image', 'restarts': 0,

@@ -4,6 +4,8 @@
 
 `build` 是在 Mac 檢查並打包程式；`deploy` 是把已打包版本上傳至 EC2，備份資料、更新容器及驗證服務。修改本機程式後，要重新 build 再 deploy 才會更新雲端版本。
 
+這兩個發版入口會先在完整 ParkingFinder 工作區執行本機 [`budget.py release-check`](../../docs/operating-cost/README.md)。若成本參數、PDF 或情境差額需要更新，請依提示完成核對再重試。部署固定 release 時，部署器會將 manifest 內納入成本監測的映像來源檔與目前已複核的來源逐檔比對。若出現 `release_cost_source_mismatch`，請在符合該固定版的工作區完成成本核對再部署。日常隔離開發使用 `dev/local.sh`，查詢、預覽及回滾走原指令。
+
 在 Agent 對話中輸入 [`/deploy`](../../../docs/ai/commands/deploy.md)，即可依專案流程檢查、建置、部署目前後端修改並驗收。也可以輸入 `/deploy 只建置，不部署` 或 `/deploy 只預覽部署目標`。這是與 `/sop-dev` 相同的 Markdown 指令入口，不是在終端機執行；完整操作流程沿用 [parkingfinder-deploy skill](../../../docs/ai/skills/parkingfinder-deploy/SKILL.md)，實際操作範圍依當次指示與專案規範。
 
 正式臺南地圖同步使用同一個固定 release 的獨立 systemd 附件。帳號、憑證、啟用及停止步驟見[臺南同步服務](tdx-tainan/README.md)。

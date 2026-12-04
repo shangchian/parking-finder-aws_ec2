@@ -1,0 +1,151 @@
+{
+  "schema_version": 1,
+  "basis": {
+    "month_days": 30,
+    "twd_per_usd": "32"
+  },
+  "behavior": {
+    "map_poll_seconds": 60,
+    "alternative_radius_m": 500,
+    "spot_validity_minutes": 3,
+    "expired_watch_grace_days": 1,
+    "status": "臺南 internal 版已驗收 Android 真機遠端推播及 iOS 模擬器通知。iPhone XR 真機遠端推播待具 Push 權限的團隊簽署並完成 APNs 投遞驗證，正式雙平台容量與現場品質仍待驗。"
+  },
+  "aws": {
+    "region": "ap-northeast-1",
+    "ipv4_usd_hour": "0.005",
+    "gp3_usd_gib_month": "0.096",
+    "snapshot_usd_gib_month": "0.050",
+    "disk_growth_gib": 5,
+    "free_egress_gib": 100,
+    "egress_tiers": [
+      {"through_billable_gib": 10240, "usd_per_gib": "0.114"}
+    ],
+    "hosts": {
+      "small": {"name": "t4g.small", "usd_hour": "0.0216", "base_disk_gib": 20, "base_snapshot_gib": 10, "spare_disk_gib": "0.77"},
+      "medium": {"name": "t4g.medium", "usd_hour": "0.0432", "base_disk_gib": 50, "base_snapshot_gib": 25, "spare_disk_gib": 5},
+      "large": {"name": "t4g.large", "usd_hour": "0.0864", "base_disk_gib": 100, "base_snapshot_gib": 50, "spare_disk_gib": 10}
+    }
+  },
+  "platform": {
+    "apple_annual_twd": 3390,
+    "google_play_onetime_usd": 25,
+    "push_twd_per_send": "0"
+  },
+  "tdx": {
+    "poll_minutes": 1,
+    "requests_per_feed_poll": 2,
+    "mb_per_feed_poll": ["0.05", "0.125", "0.50"],
+    "requests_per_point": 1500,
+    "mb_per_point": 150,
+    "reserve_fraction": "0.20",
+    "plans": [
+      {"name": "基礎", "min_points": 3, "max_points": 3, "step_points": 1, "min_monthly_twd": 0, "step_twd": 0, "rate_requests": 5, "rate_seconds": 60},
+      {"name": "銅級", "min_points": 200, "max_points": 800, "step_points": 200, "min_monthly_twd": 200, "step_twd": 200, "rate_requests": 5, "rate_seconds": 1},
+      {"name": "銀級", "min_points": 1000, "max_points": 4750, "step_points": 250, "min_monthly_twd": 1000, "step_twd": 250, "rate_requests": 10, "rate_seconds": 1},
+      {"name": "金級", "min_points": 5000, "max_points": 9500, "step_points": 500, "min_monthly_twd": 5000, "step_twd": 500, "rate_requests": 30, "rate_seconds": 1},
+      {"name": "白金級", "min_points": 10000, "max_points": 20000, "step_points": 1000, "min_monthly_twd": 10000, "step_twd": 1000, "rate_requests": 50, "rate_seconds": 1}
+    ]
+  },
+  "usage": {
+    "map_reads_per_mau": 50,
+    "map_response_bytes": 131072,
+    "trips_per_mau": 4,
+    "occupied_fraction": "0.20",
+    "accept_fraction_of_occupied": "0.50",
+    "second_notice_fraction_of_occupied": "0.25",
+    "open_fraction_of_notices": "0.80",
+    "push_retry_fraction": "0.10",
+    "registration_calls_per_mau": 1,
+    "controls_per_trip": 3,
+    "controls_per_open": 2,
+    "controls_per_accept": 1,
+    "extra_map_reads_per_open": 1,
+    "control_response_bytes": 2048,
+    "push_wire_bytes": 4096,
+    "registered_devices_per_mau": "1.20",
+    "device_bytes": 2048,
+    "watch_bytes": 4096,
+    "event_bytes": 2048,
+    "log_bytes_per_request": 512,
+    "log_days": 30,
+    "trip_days": 2,
+    "snapshot_days": 7
+  },
+  "coverage": [
+    {"cities": ["臺北市", "臺中市", "臺南市", "高雄市", "屏東縣", "花蓮縣"], "layers": ["bay", "segment", "lot"]},
+    {"cities": ["新北市"], "layers": ["bay", "segment"]},
+    {"cities": ["桃園市", "彰化縣"], "layers": ["segment", "lot"]},
+    {"cities": ["基隆市", "雲林縣", "宜蘭縣", "金門縣"], "layers": ["lot"]},
+    {"cities": ["新竹市", "新竹縣", "苗栗縣", "南投縣", "嘉義市", "嘉義縣", "臺東縣", "澎湖縣", "連江縣"], "layers": []}
+  ],
+  "scopes": {
+    "tainan": {"name": "臺南逐格與路段", "cities": ["臺南市"], "layers": ["bay", "segment"], "eligible_trip_fraction": 1},
+    "bays": {"name": "{city_count} 縣市逐格", "cities": "all", "layers": ["bay"], "eligible_trip_fraction": 1},
+    "roads": {"name": "{city_count} 縣市路邊", "cities": "all", "layers": ["bay", "segment"], "eligible_trip_fraction": "0.80"},
+    "all": {"name": "{city_count} 縣市含停車場", "cities": "all", "layers": ["bay", "segment", "lot"], "eligible_trip_fraction": "0.60"}
+  },
+  "scenarios": [
+    {"scope": "tainan", "mau": 1000, "host": "small"},
+    {"scope": "tainan", "mau": 10000, "host": "medium"},
+    {"scope": "tainan", "mau": 100000, "host": "large"},
+    {"scope": "bays", "mau": 10000, "host": "medium"},
+    {"scope": "roads", "mau": 10000, "host": "medium"},
+    {"scope": "all", "mau": 100000, "host": "large"}
+  ],
+  "reviews": {
+    "aws": {
+      "name": "AWS 東京區價格與共用額度",
+      "verified_on": "2026-12-03", "review_days": 30,
+      "sources": {
+        "東京 EC2 與 EBS 價格": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/current/ap-northeast-1/index.csv",
+        "公有 IPv4": "https://aws.amazon.com/vpc/pricing/",
+        "東京外傳價格": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSDataTransfer/current/ap-northeast-1/index.csv",
+        "共用免費外傳": "https://aws.amazon.com/ec2/pricing/on-demand/",
+        "EBS 計價": "https://aws.amazon.com/ebs/pricing/",
+        "增量快照": "https://docs.aws.amazon.com/ebs/latest/userguide/how_snapshots_work.html"
+      },
+      "evidence": "東京 Linux ARM64 隨需價。這版基準使用 EC2 價目表 20261201195509 與外傳價目表 20261119105841。其他服務占用免費額度時須調低可用 GiB。"
+    },
+    "tdx": {
+      "name": "TDX 停車費率與訂閱級距",
+      "verified_on": "2026-12-03", "review_days": 30,
+      "sources": {
+        "TDX 訂閱": "https://tdx.transportdata.tw/pricing",
+        "方案與頻率": "https://tdx.transportdata.tw/webapi/pricing/",
+        "停車 API 費率": "https://tdx.transportdata.tw/api-service/swagger/basic/945f57da-f29d-4dfd-94ec-c35d9f62be7d"
+      },
+      "evidence": "官方方案列表、合併扣點規則、停車 API 計次與傳輸量單價。"
+    },
+    "coverage": {
+      "name": "TDX 各縣市供應範圍",
+      "verified_on": "2026-12-03", "review_days": 30,
+      "sources": {
+        "供應現況": "https://tdx.transportdata.tw/data-provide",
+        "路邊明細": "https://tdx.transportdata.tw/webapi/DataProvide/Parking-OnStreet",
+        "路外明細": "https://tdx.transportdata.tw/webapi/DataProvide/Parking-OffStreet"
+      },
+      "evidence": "核對縣市自動介接的動態服務。臺南有本案驗收，外縣市資料的可用率及每次分頁仍需實測。"
+    },
+    "platform": {
+      "name": "雙平台發行、推播、外部地圖費率",
+      "verified_on": "2026-12-03", "review_days": 90,
+      "sources": {
+        "Apple 臺灣價格": "https://apps.apple.com/tw/app/apple-developer/id640199958",
+        "Apple 年度會員": "https://developer.apple.com/help/account/membership/program-enrollment",
+        "Apple 推播會員權益": "https://developer.apple.com/programs/whats-included/",
+        "Google Play 首次註冊": "https://support.google.com/googleplay/android-developer/answer/6112435",
+        "Firebase 計費": "https://firebase.google.com/pricing",
+        "外部 Google Maps": "https://developers.google.com/maps/architecture/maps-url",
+        "OSM 圖磚政策": "https://operations.osmfoundation.org/policies/tiles/"
+      },
+      "evidence": "Apple 臺灣 App 內年度會員價格全年收一次。Google Play 一次性註冊另列。FCM 平台傳送與外部 Google Maps URL 無逐則或逐趟費率。"
+    },
+    "usage": {
+      "name": "用量、留存、磁碟餘量與預算匯率假設",
+      "verified_on": "2026-12-03", "review_days": 30,
+      "sources": {},
+      "evidence": "開發估算，不代表正式流量實測。2026-11-25 臺南 20 GiB 磁碟曾剩 3.77 GiB，12-01 臺南 500 格與 38 路段的原始 JSON 約 132 kB。正式啟用後以會員扣點、帳單、回應 bytes、用戶、行程與資料庫量回填。匯率為預算值。"
+    }
+  }
+}

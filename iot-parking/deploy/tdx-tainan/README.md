@@ -1,5 +1,7 @@
 # 正式版臺南地圖同步
 
+單獨發行採集器或同步服務附件時，在 Mac 父工作區先執行 `python3 AWS-EC2/docs/operating-cost/budget.py release-check`，再比對本次附件與已核對的輪詢、分頁、退避及保存參數。通過後依本節上傳與安裝。相關[成本維護紀錄](../../../docs/operating-cost/README.md)隨此次發布結果交付。
+
 API release 為 `pf-20261126t033701z-167120f8584d`，臺南採集器附件為 `supplements/tdx-collector-a8535fd63a2f/`。本服務以主機上的 Linux ARM64 採集器讀取臺南 TDX，在同版且健康的 API 容器執行 `TDX_INTERNAL_REROUTE=0 /app/tdx-tainan-<SHA256> import-map-layers`，各自提交車格與路段。每層都寫既有批次水位與該層地圖資料。採集器使用專用帳號，Docker 操作留在 root 擁有的同步腳本。現有部署器不會安裝此服務。
 
 ## 東京既有服務更新

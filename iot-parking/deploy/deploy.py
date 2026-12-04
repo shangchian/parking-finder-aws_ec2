@@ -7,7 +7,7 @@ import hashlib
 import ipaddress
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import re
 import select
 import shutil
@@ -20,6 +20,7 @@ import time
 HERE = Path(__file__).resolve().parent
 SOURCE = HERE.parent
 WORKSPACE = SOURCE.parents[1]
+COST_MODEL = SOURCE.parent / 'docs' / 'operating-cost'
 RUNTIME = HERE / '.runtime'
 TARGET = ('427979937245', 'ap-northeast-1', 'i-0b211cf1be961f2dc')
 RELEASE_RE = re.compile(r'pf-[0-9]{8}t[0-9]{6}z-[0-9a-f]{12}')
@@ -71,6 +72,22 @@ def source_files():
         if p.is_symlink() or not p.resolve().is_relative_to(SOURCE) or not p.is_file():
             raise Failure('unsafe_source_path')
         yield name, p
+
+
+def check_release_cost_sources(manifest):
+    groups = json.loads((COST_MODEL / 'implementation.json').read_text(encoding='utf-8'))
+    prefix = 'AWS-EC2/iot-parking/'
+    patterns = {path.removeprefix(prefix) for group in groups.values() for path in group['paths']
+                if path.startswith(prefix)}
+
+    def monitored(name):
+        return any(PurePosixPath('/' + name).match('/' + pattern) for pattern in patterns)
+
+    archived = {name: value for name, value in manifest['source_files'].items() if monitored(name)}
+    current = {name: digest(path) for name, path in source_files() if monitored(name)}
+    differences = [name for name in sorted(archived.keys() | current.keys()) if archived.get(name) != current.get(name)]
+    if differences:
+        raise Failure('release_cost_source_mismatch:' + ','.join(differences))
 
 
 def settings():
@@ -331,6 +348,11 @@ def main():
     parser.add_argument('action', choices=['plan', 'build', 'deploy', 'status', 'rollback'], nargs='?', default='plan')
     parser.add_argument('--release')
     args = parser.parse_args()
+    if args.action in ('build', 'deploy'):
+        budget = COST_MODEL / 'budget.py'
+        result = subprocess.run([sys.executable, str(budget), 'release-check'], stdout=sys.stderr)
+        if result.returncode:
+            raise Failure('operating_cost_release_check_failed')
     c = settings()
     if args.action == 'build':
         build(c)
@@ -354,6 +376,7 @@ def main():
     manifest = json.loads((directory / 'manifest.json').read_text())
     if manifest['release'] != args.release:
         raise Failure('release_manifest_mismatch')
+    check_release_cost_sources(manifest)
     for name, info in manifest['artifacts'].items():
         if name not in ('settings.json', 'remote.py', 'images.tar', 'source.tar.gz') or digest(directory / name) != info['sha256']:
             raise Failure('release_artifact_changed')
